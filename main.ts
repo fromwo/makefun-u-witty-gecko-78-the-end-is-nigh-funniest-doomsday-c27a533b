@@ -16,17 +16,19 @@ const PREDICTION =
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const entry = PREDICTION;
 
-// Length guard: entry must be 1-200 characters.
-if (entry.length === 0 || entry.length > 200) {
-  console.error(`entry must be 1-200 characters, got ${entry.length}`);
-  process.exit(1);
+// Validates the entry before writing: 1-200 chars, single non-blank line.
+function validateEntry(text: string): void {
+  if (text.length === 0 || text.length > 200) {
+    console.error(`entry must be 1-200 characters, got ${text.length}`);
+    process.exit(1);
+  }
+  if (text.includes("\n") || text.includes("\r") || text.trim().length === 0) {
+    console.error("entry must be a single non-blank line");
+    process.exit(1);
+  }
 }
 
-// Single-line guard: no newline characters, not all whitespace.
-if (entry.includes("\n") || entry.includes("\r") || entry.trim().length === 0) {
-  console.error("entry must be a single non-blank line");
-  process.exit(1);
-}
+validateEntry(entry);
 
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), entry, "utf8");
